@@ -1,0 +1,14 @@
+# Ativa o mecanismo de reescrita
+RewriteEngine On
+
+# Define variáveis de ambiente (útil para ambientes PHP)
+SetEnv APP_ENV local
+
+RewriteCond %{REQUEST_URI} /+[^\.]+$
+RewriteRule ^(.+[^/])$ %{REQUEST_URI}/ [R=301,L]
+
+# Evita redirecionamento infinito se já estiver na pasta /public
+RewriteCond %{REQUEST_URI} !^/public/
+
+# Redireciona todas as requisições para a pasta /public
+RewriteRule ^(.*)$ /public/$1 [L,QSA]
