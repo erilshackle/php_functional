@@ -16,12 +16,12 @@ A ideia central é organizar suas páginas com um layout reutilizável e uma arq
 /
 ├── core.php          # Arquivo principal que carrega o bootstrap do framework
 ├── core/
+│   ├── functions/    # Funções auxiliares e helpers
 │   └── autoload.php  # Autoload e bootstrap interno
 ├── public/
-│   ├── pagina1.php   # Páginas servidas diretamente pelo servidor
-│   ├── pagina2.php
-│   └── @layout.php   # Layout comum, incluído nas páginas
-├── functions/        # Funções auxiliares e helpers
+│   ├── index.php   # Páginas servidas diretamente pelo servidor
+│   ├── login.php
+│   └── @layout.php   # compartilhado entre paginas comun, contendo layout e codigos de middleware ou metadata
 ├── vendor/           # Composer e bibliotecas externas (se usar)
 ```
 
@@ -31,14 +31,14 @@ A ideia central é organizar suas páginas com um layout reutilizável e uma arq
 
 ### 1. Public — pasta das páginas
 
-* O servidor web (Apache, Nginx) serve os arquivos diretamente da pasta `public/`.
+* O servidor web (Apache) serve os arquivos diretamente da pasta `public/`.
 * **Não existe redirecionamento** para `index.php` — cada página é acessada diretamente.
-* Exemplo: `http://meusite.com/pagina1.php`
+* Exemplo: `http://meusite.com/index.php`
 
 ### 2. O arquivo `@layout.php`
 
 * O arquivo `@layout.php` é responsável por estruturar as páginas.
-* **Ele deve ser criado pelo desenvolvedor** e incluído em cada página para reutilizar código comum (header, footer, menus).
+* **Ele deve ser criado pelo desenvolvedor** e incluído em cada página para reutilizar código comum (layout, middlewares, metadata, etc.).
 * Funciona como uma espécie de controller/middleware para cada página.
 
 ### 3. Inclusão do `core.php`
@@ -58,13 +58,13 @@ require_once __DIR__ . '/../core.php';
 
 ### 4. Uso da função `layout()`
 
-* Após incluir o `core.php`, o `@layout.php` deve chamar a função:
+* Após incluir o `core.php`, ainda, o `@layout.php` deve chamar a função layout():
 
 ```php
-layout(string $layout, string $title = '', string $baseUri = '');
+function layout($layoutFolder, $pageTitle = '', string $baseUri = '/')
 ```
 
-* Essa função encapsula o conteúdo da página dentro do template/layout escolhido.
+* Essa função encapsula o conteúdo da página dentro do ``/layout/{$layoutFolder}`` escolhido.
 * É responsável por montar o HTML comum (header, footer, etc) e inserir a view da página.
 
 ---
@@ -84,20 +84,42 @@ $baseUri = '/';
 layout('main', $title, $baseUri);
 ```
 
+
+## Exemplo de admin do `@layout.php`
+
+```php
+<?php
+// Inclui o core para carregar funções e iniciar sessão
+require_once __DIR__ . '/../../core.php';
+
+// middleware
+if(!auth_check()){
+  redirect('/login.php');
+}
+
+// Chama o layout passando o nome do template, título e baseUri
+layout('admin', 'Admin Meu SIte', '/admin');
+
+```
+
 ---
 
 ## Como criar páginas
 
 * Cada página na pasta `public/` pode conter um controller simples que prepare dados, e depois inclua o `@layout.php`.
-* Exemplo: `public/pagina1.php`
+* Exemplo: `public/login.php`
 
 ```php
 <?php
-// Preparar dados para view, se necessário
-$data = ['nome' => 'Eril TS'];
-
-// Inclui o layout, que vai montar o HTML com os dados
 require '@layout.php';
+page_title('login');
+
+if(auth_check()) redirect('/');
+
+?>
+
+<h1>Login Page</h1>
+
 ```
 
 * O layout poderá acessar as variáveis preparadas na página.
@@ -117,7 +139,6 @@ require '@layout.php';
 
 1. Crie sua pasta `public/` e as páginas PHP dentro dela.
 2. Crie seu arquivo `@layout.php` incluindo `core.php` e chamando `layout()`.
-3. Desenvolva os templates e organize funções em `functions/`.
-4. Configure seu servidor para apontar para a pasta `public/`.
+3. Desenvolva os layouts e se preferir revise configs/.
 
 ---
