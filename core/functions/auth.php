@@ -127,22 +127,8 @@ function auth_user_role(): ?string
 {
     if ($user = auth_user()) {
         $role = $user['role'];
-        if (empty($role)) {
-            //! NOT TESTED
-            $roleconfig = Config::load('auth')['role'];
-            [$ref2, $ref1] = explode('@', $roleconfig, 2) + [null, null];
-            [$table, $id] = explode('.', $ref1, 2) + ['user_roles', 'user_id'];
-            $userrole = db_query("SELECT * FROM `$table` WHERE $id = ?", [auth_user_id()])->fetch();
-            if ($ref2) {
-                [$roles, $name] = explode('.', $ref1, 2) + ['roles', 'name'];
-                $role = db_query("SELECT $name FROM `$roles` WHERE $name = ?", [$userrole['role_id'] ?? $userrole['id']])->fetch();
-            } else {
-                $role = $userrole['name'] ?? $userrole['role'] ?? null;
-            }
-            if ($role) $_SESSION[SESSION_AUTH_KEY]['role'] = $role;
-        }
     }
-    return null;
+    return $role ?? null;
 }
 
 
@@ -178,7 +164,7 @@ function auth_profile(): ?array
 
 
 
-function unauth(bool $redirect = false, bool $abort = true): void
+function unauthed(bool $redirect = false, bool $abort = true): void
 {
     if (!auth_check()) {
         if ($redirect) {
@@ -212,7 +198,7 @@ function auth_required(callable $unauthenticatedHandler)
 function authenticateToken(array $user, int $ttl = 3600): string
 {
     if (empty($user['id'])) return '';
-    $token = jwt_encode($user, $ttl);
+    $token = jwt_sign($user, $ttl);
     setcookie(
         'auth_token',
         $token,
@@ -225,68 +211,4 @@ function authenticateToken(array $user, int $ttl = 3600): string
         ]
     );
     return $token;
-}
-
-
-
-/**
- * Gera um token JWT para o payload informado
- */
-function auth_token_generate(array $user, int $ttl = 3600): string
-{
-    // Adiciona tempo de emissão e expiração
-    $now = time();
-    $user['iat'] = $now;
-    $user['exp'] = $now + $ttl;
-
-    return jwt_encode($user, env('APP_KEY'));
-}
-
-/**
- * Valida o token JWT e retorna o payload ou false
- */
-function auth_token_validate(string $token): array|false
-{
-    $data = jwt_decode($token);
-
-    if (!$data || !is_array($data)) {
-        return false;
-    }
-
-    // Verifica expiração
-    if (isset($data['exp']) && time() > $data['exp']) {
-        return false;
-    }
-
-    return $data;
-}
-
-/**
- * Atualiza o token se ele estiver próximo de expirar
- */
-function auth_token_refresh(string $token, int $ttl = 3600, int $leeway = 300): string|false
-{
-    $payload = auth_token_validate($token);
-
-    if ($payload === false) {
-        return false; // Token inválido
-    }
-
-    // Se o token expira em menos de $leeway segundos, cria um novo
-    $timeLeft = $payload['exp'] - time();
-    if ($timeLeft <= $leeway) {
-        unset($payload['iat'], $payload['exp']); // Remove campos antigos
-        return auth_token_generate($payload, $ttl);
-    }
-
-    // Ainda não precisa renovar
-    return $token;
-}
-
-
-// url
-
-
-function auth_url($url){
-    $token = url_token_generate(['id' => auth_user_id()], -1);
 }

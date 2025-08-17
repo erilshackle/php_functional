@@ -73,3 +73,48 @@ set_exception_handler(function (Throwable $e) {
     }
     exit; // para garantir que o script pare após o erro
 });
+
+// secutiry
+
+// CORS
+if ($cors = Config::load('cors')) {
+    $cors['enabled'] and (function () {
+        $config = Config::load('cors');
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        $allowedOrigins = $config['allowed_origins'];
+
+        // Valida origem
+        if (in_array('*', $allowedOrigins, true)) {
+            $allowOrigin = '*';
+        } elseif ($origin && in_array($origin, $allowedOrigins, true)) {
+            $allowOrigin = $origin;
+        } else {
+            $allowOrigin = null;
+        }
+
+        if ($allowOrigin) {
+            header("Access-Control-Allow-Origin: {$allowOrigin}");
+        }
+
+        header('Access-Control-Allow-Methods: ' . implode(', ', $config['allowed_methods']));
+        header('Access-Control-Allow-Headers: ' . implode(', ', $config['allowed_headers']));
+
+        if (!empty($config['exposed_headers'])) {
+            header('Access-Control-Expose-Headers: ' . implode(', ', $config['exposed_headers']));
+        }
+
+        if ($config['max_age'] > 0) {
+            header('Access-Control-Max-Age: ' . (int) $config['max_age']);
+        }
+
+        if ($config['supports_credentials']) {
+            header('Access-Control-Allow-Credentials: true');
+        }
+
+        // Se for preflight (OPTIONS), encerra a requisição
+        if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+            http_response_code(204);
+            exit;
+        }
+    })();
+}

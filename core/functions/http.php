@@ -15,7 +15,7 @@ function response(string $content, int $status = 200, array $headers = []): void
     exit;
 }
 
-function json_response($data, int $status = 200, array $headers = []): void
+function response_json($data, int $status = 200, array $headers = []): void
 {
     $headers['Content-Type'] = 'application/json; charset=utf-8';
     response(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $status, $headers);
@@ -98,8 +98,44 @@ function is_ajax(): bool
         strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 }
 
+function require_json(): array
+{
+    if (($_SERVER['CONTENT_TYPE'] ?? '') !== 'application/json') {
+        http_response_code(415);
+        echo json_encode(['error' => 'Unsupported Media Type']);
+        exit;
+    }
+    $len = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    if ($len > 1024 * 1024) { // 1MB
+        http_response_code(413);
+        echo json_encode(['error' => 'Payload Too Large']);
+        exit;
+    }
+    $raw = file_get_contents('php://input');
+    $json = json_decode($raw, true);
+    if (!is_array($json)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Invalid JSON']);
+        exit;
+    }
+    return $json;
+}
+
+
 function http_cache(int $seconds = 3600): void
 {
     header("Cache-Control: public, max-age={$seconds}");
     header("Expires: " . gmdate('D, d M Y H:i:s', time() + $seconds) . " GMT");
+}
+
+
+function security_headers(): void
+{
+    header_remove('X-Powered-By');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');                   // ou SAMEORIGIN para embed interno
+    header('Referrer-Policy: no-referrer');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+    header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none';");
+    header('Content-Type: application/json; charset=utf-8'); // para APIs JSON
 }

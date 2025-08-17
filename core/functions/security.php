@@ -82,3 +82,31 @@ function url_token_verify(string $t): array|false
     $d = @json_decode(gzuncompress($p), true);
     return $d && isset($d['exp']) && ($d['exp'] >= time() || $d['exp'] === -1) ? $d : false;
 }
+
+
+
+function ensure_csrf_token(): void {
+    if (!isset($_COOKIE['csrf'])) {
+        $token = bin2hex(random_bytes(32));
+        setcookie('csrf', $token, [
+            'expires'=>time()+86400*7,
+            'path'=>'/',
+            'secure'=>isset($_SERVER['HTTPS']),
+            'httponly'=>false,           // precisa ser lido pelo JS
+            'samesite'=>'Lax',           // Lax/Strict conforme UX
+        ]);
+    }
+}
+
+function require_csrf_on_state_changing(): void {
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (!in_array($method, ['POST','PUT','PATCH','DELETE'], true)) return;
+
+    $cookie = $_COOKIE['csrf'] ?? '';
+    $header = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    if (!$cookie || !$header || !hash_equals($cookie, $header)) {
+        http_response_code(403);
+        echo json_encode(['error'=>'CSRF validation failed']);
+        exit;
+    }
+}
