@@ -28,37 +28,37 @@ function validation(array $input, array $rules,  &$errors = [], bool $redirectBa
             switch (strtolower($rule)) {
                 case 'required':
                     if (empty($value) && $value !== '0') {
-                        $fieldErrors[] = "O campo {$field} é obrigatório.";
+                        $fieldErrors[] = "{$field} é obrigatório.";
                     }
                     break;
 
                 case 'email':
                     if (!filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                        $fieldErrors[] = "O campo {$field} deve ser um e-mail válido.";
+                        $fieldErrors[] = "{$field} deve ser um e-mail válido.";
                     }
                     break;
 
                 case 'url':
                     if (!filter_var($value, FILTER_VALIDATE_URL)) {
-                        $fieldErrors[] = "O campo {$field} deve ser uma URL válida.";
+                        $fieldErrors[] = "{$field} deve ser uma URL válida.";
                     }
                     break;
 
                 case 'ip':
                     if (!filter_var($value, FILTER_VALIDATE_IP)) {
-                        $fieldErrors[] = "O campo {$field} deve ser um IP válido.";
+                        $fieldErrors[] = "{$field} deve ser um IP válido.";
                     }
                     break;
 
                 case 'min':
                     if (strlen((string)$value) < (int)$params) {
-                        $fieldErrors[] = "O campo {$field} deve ter no mínimo {$params} caracteres.";
+                        $fieldErrors[] = "{$field} deve ter no mínimo {$params} caracteres.";
                     }
                     break;
 
                 case 'max':
                     if (strlen((string)$value) > (int)$params) {
-                        $fieldErrors[] = "O campo {$field} deve ter no máximo {$params} caracteres.";
+                        $fieldErrors[] = "{$field} deve ter no máximo {$params} caracteres.";
                     }
                     break;
 
@@ -66,125 +66,125 @@ function validation(array $input, array $rules,  &$errors = [], bool $redirectBa
                     [$min, $max] = explode(',', $params);
                     $len = strlen((string)$value);
                     if ($len < (int)$min || $len > (int)$max) {
-                        $fieldErrors[] = "O campo {$field} deve ter entre {$min} e {$max} caracteres.";
+                        $fieldErrors[] = "{$field} deve ter entre {$min} e {$max} caracteres.";
                     }
                     break;
 
                 case 'numeric':
                     if (!is_numeric($value)) {
-                        $fieldErrors[] = "O campo {$field} deve ser numérico.";
+                        $fieldErrors[] = "{$field} deve ser numérico.";
                     }
                     break;
 
                 case 'integer':
                     if (filter_var($value, FILTER_VALIDATE_INT) === false) {
-                        $fieldErrors[] = "O campo {$field} deve ser um número inteiro.";
+                        $fieldErrors[] = "{$field} deve ser um número inteiro.";
                     }
                     break;
 
                 case 'float':
                 case 'decimal':
                     if (filter_var($value, FILTER_VALIDATE_FLOAT) === false) {
-                        $fieldErrors[] = "O campo {$field} deve ser um número decimal.";
+                        $fieldErrors[] = "{$field} deve ser um número decimal.";
                     }
                     break;
 
                 case 'boolean':
                     if (!in_array(strtolower((string)$value), ['1', '0', 'true', 'false'], true)) {
-                        $fieldErrors[] = "O campo {$field} deve ser verdadeiro ou falso.";
+                        $fieldErrors[] = "{$field} deve ser verdadeiro ou falso.";
                     }
                     break;
 
                 case 'regex':
                     if (!preg_match($params, $value)) {
-                        $fieldErrors[] = "O campo {$field} não está no formato correto.";
+                        $fieldErrors[] = "{$field} não está no formato correto.";
                     }
                     break;
 
                 case 'identifier':
                     if (!preg_match('/^[a-zA-Z0-9_-]{3,}$/', $value)) {
-                        $fieldErrors[]  = "O campo {$field} deve conter pelo menos 3 caracteres alfanuméricos, traço ou sublinhado.";
+                        $fieldErrors[]  = "{$field} deve conter pelo menos 3 caracteres alfanuméricos, traço ou sublinhado.";
                     }
                     break;
 
                 case 'fullname':
                     if (!preg_match('/^[\p{L}\'\- ]+$/u', $value)) {
-                        $fieldErrors[]  = "O campo {$field} deve conter um nome de válido de entidade ou pessoa";
+                        $fieldErrors[]  = "{$field} deve conter um nome de válido de entidade ou pessoa";
                     }
                     break;
 
                 case 'alpha':
                     if (!ctype_alpha($value)) {
-                        $fieldErrors[] = "O campo {$field} deve conter apenas letras.";
+                        $fieldErrors[] = "{$field} deve conter apenas letras.";
                     }
                     break;
 
                 case 'alnum':
                     if (!ctype_alnum($value)) {
-                        $fieldErrors[] = "O campo {$field} deve conter apenas letras e números.";
+                        $fieldErrors[] = "{$field} deve conter apenas letras e números.";
                     }
                     break;
 
                 case 'alpha_dash':
                     if (!preg_match('/^[a-z0-9_-]+$/i', $value)) {
-                        $fieldErrors[] = "O campo {$field} deve conter apenas letras, números, hífens ou underscores.";
+                        $fieldErrors[] = "{$field} deve conter apenas letras, números, hífens ou underscores.";
                     }
                     break;
 
                 case 'date':
                     if (!strtotime($value)) {
-                        $fieldErrors[] = "O campo {$field} deve ser uma data válida.";
+                        $fieldErrors[] = "{$field} deve ser uma data válida.";
                     }
                     break;
 
                 case 'before':
                     if (strtotime($value) >= strtotime($params)) {
-                        $fieldErrors[] = "O campo {$field} deve ser antes de {$params}.";
+                        $fieldErrors[] = "{$field} deve ser antes de {$params}.";
                     }
                     break;
 
                 case 'after':
                     if (strtotime($value) <= strtotime($params)) {
-                        $fieldErrors[] = "O campo {$field} deve ser depois de {$params}.";
+                        $fieldErrors[] = "{$field} deve ser depois de {$params}.";
                     }
                     break;
 
                 case 'in':
                     $options = explode(',', $params);
                     if (!in_array($value, $options)) {
-                        $fieldErrors[] = "O campo {$field} deve estar entre: " . implode(', ', $options);
+                        $fieldErrors[] = "{$field} deve estar entre: " . implode(', ', $options);
                     }
                     break;
 
                 case 'not_in':
                     $options = explode(',', $params);
                     if (in_array($value, $options)) {
-                        $fieldErrors[] = "O campo {$field} não pode ser: " . implode(', ', $options);
+                        $fieldErrors[] = "{$field} não pode ser: " . implode(', ', $options);
                     }
                     break;
 
                 case 'same':
                     if ($value !== ($input[$params] ?? null)) {
-                        $fieldErrors[] = "O campo {$field} deve ser igual ao campo {$params}.";
+                        $fieldErrors[] = "{$field} deve ser igual ao campo {$params}.";
                     }
                     break;
 
                 case 'different':
                     if ($value === ($input[$params] ?? null)) {
-                        $fieldErrors[] = "O campo {$field} deve ser diferente do campo {$params}.";
+                        $fieldErrors[] = "{$field} deve ser diferente do campo {$params}.";
                     }
                     break;
 
                 case 'json':
                     json_decode($value);
                     if (json_last_error() !== JSON_ERROR_NONE) {
-                        $fieldErrors[] = "O campo {$field} deve ser um JSON válido.";
+                        $fieldErrors[] = "{$field} deve ser um JSON válido.";
                     }
                     break;
 
                 case 'uuid':
                     if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value)) {
-                        $fieldErrors[] = "O campo {$field} deve ser um UUID válido.";
+                        $fieldErrors[] = "{$field} deve ser um UUID válido.";
                     }
                     break;
 
@@ -206,7 +206,7 @@ function validation(array $input, array $rules,  &$errors = [], bool $redirectBa
 }
 
 
-function invalidate(array $errors)
+function invalidate(?array $errors)
 {
     if (!empty($errors)) {
         flash('invalidations', $errors);

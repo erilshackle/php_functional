@@ -63,7 +63,7 @@ set_exception_handler(function (Throwable $e) {
     if (ini_get('display_errors')) {
         // background:#fee; color:#900; padding:15px; border:1px solid #900;
         echo "<pre style='background: #fee; padding: 1.2em; font-size: 12px; text-wrap: wrap'>";
-        echo "Exception: " . get_class($e) . "\n\n";
+        echo get_class($e) . "\n\n";
         echo "Message: <strong style=' padding: 1em; font-size: 100%'>" . $e->getMessage() . "</strong>\n\n";
         echo "File:\n" . str_replace(BASE_DIR, '', $e->getFile()) . " (" . $e->getLine() . ")\n\n";
         echo "Trace:\n" . $e->getTraceAsString() . "</de>";

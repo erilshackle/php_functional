@@ -20,13 +20,14 @@
     <?= $headtags ?>
 </head>
 
-<body>
+<body class="">
     <header>
-        <nav
-            class="nav justify-content-center  ">
-            <a class="nav-link active" href="#" aria-current="page">Home</a>
-            <a class="nav-link" href="<?= url('/login.php')?>">Login</a>
-            <a class="nav-link disabled" href="<?= url('/admin.php')?>">admin</a>
+        <nav class="navbar navbar-expand navbar-light bg-light">
+            <div class="nav navbar-nav px-5">
+                <a class="nav-link <?= actived() ?>" href="/" aria-current="page">Home</a>
+                <a class="nav-link <?= actived() ?>" href="<?= url('/login.php') ?>">Login</a>
+                <a class="nav-link <?= actived() ?>" href="<?= url('/admin') ?>">admin</a>
+            </div>
         </nav>
 
     </header>

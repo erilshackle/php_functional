@@ -1,15 +1,14 @@
 <?php include '@layout.php';
+page_title('Login', 2);
 
 
 if (REQUEST_METHOD_POST) {
 
     $email = posted('email: e-mail', "required|email", $err);
-    $name = posted('name: nome', "required|name", $err);
     $password = posted('password: senha', "required", $err);
 
     $valid = validation($_POST, [
         'email' => 'required|email',
-        'name' => 'required|fullname',
         'password' => 'required'
     ], $errors);
 
@@ -18,8 +17,6 @@ if (REQUEST_METHOD_POST) {
         invalidate($errors);
         post_redirect_get();
     }
-
-
 
     $user = db_select(
         'users',
@@ -66,6 +63,19 @@ if (REQUEST_METHOD_POST) {
         <?php endif; ?>
 
         <form action="" method="post">
+            <!-- <div class="mb-3">
+                <label for="" class="form-label">Name</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    name="name"
+                    id=""
+                    value="<?= old('name') ?>"
+                    aria-describedby="helpId"
+                    placeholder="" />
+                <small id="helpId" class="form-text text-danger"><?= invalidated('name') ?></small>
+            </div> -->
+
             <div class="mb-3">
                 <label for="" class="form-label">Email</label>
                 <input
@@ -79,18 +89,6 @@ if (REQUEST_METHOD_POST) {
                 <small id="emailHelpId" class="form-text text-danger"><?= invalidated('email') ?></small>
             </div>
 
-            <div class="mb-3">
-                <label for="" class="form-label">Name</label>
-                <input
-                    type="text"
-                    class="form-control"
-                    name="name"
-                    id=""
-                    value="<?= old('name') ?>"
-                    aria-describedby="helpId"
-                    placeholder="" />
-                <small id="helpId" class="form-text text-danger"><?= invalidated('name') ?></small>
-            </div>
             <div class="mb-3">
                 <label for="" class="form-label">Password</label>
                 <input

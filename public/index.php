@@ -1,6 +1,6 @@
 <?php include '@layout.php';
 
-page_title('is Functional');
+page_title('is Functional', 1);
 
 config('mes');
 

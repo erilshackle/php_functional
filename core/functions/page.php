@@ -1,7 +1,7 @@
 <?php
 
 $title = '';
-$active = '';
+$active = 0;
 $meta = [];
 $headtags = '';
 
@@ -15,15 +15,15 @@ $headtags = '';
  */
 function layout($layoutFolder, $pageTitle = '', string $baseUri = '/')
 {
-    global $title, $uri_base;
+    global $title, $uri_base, $active;
     if (!is_dir(DIR_LAYOUTS . '/' . trim($layoutFolder, '/'))) {
         throw new Exception($layoutFolder . ' is not a valid directory in layout folder');
     }
     $header = DIR_LAYOUTS . '/' . trim($layoutFolder, '/') . '/header.php';
     $footer = DIR_LAYOUTS . '/' . trim($layoutFolder, '/') . '/footer.php';
 
-    $uri_base = trim($baseUri, '/');
     $title = trim($pageTitle);
+    $uri_base = trim($baseUri, '/');
 
     register_shutdown_function(
         function ($layout) use ($header, $footer) {
@@ -68,15 +68,16 @@ function page_layout($layout, $title = '', $baseUrl = '/', $meta = [])
 
 function page_title($_title, $activeIndex = -1)
 {
-    global $title;
+    global $title, $active;
+    $active = $activeIndex;
     $title = empty($title) ? $_title : "$_title | $title";
 }
 
-function actived()
+function actived(): string
 {
     global $active;
-    static $index = 0;
-    return $active == $index++ ? 'active' : '';
+    static $index = 1;
+    return $active === $index++ ? ' active ' : '';
 }
 
 function title()
